@@ -145,14 +145,27 @@ final class TriggerManager {
         guard let isOn else { return }
         guard !ScreenLockMonitor.shared.isScreenLocked else { return }
 
-        // Don't override camera trigger
-        if CameraMonitor.shared.isCameraOn { return }
+        if Self.shouldSuppressMicTriggerForCamera(
+            cameraIsOn: CameraMonitor.shared.isCameraOn,
+            webcamTriggerEnabled: settings.webcamTriggerEnabled,
+            webcamOnSceneId: settings.webcamOnSceneId
+        ) {
+            return
+        }
 
         if isOn && settings.micTriggerEnabled && !settings.micOnSceneId.isEmpty {
             activateScene(entityId: settings.micOnSceneId)
         } else if !isOn && settings.micOffTriggerEnabled && !settings.micOffSceneId.isEmpty {
             activateScene(entityId: settings.micOffSceneId)
         }
+    }
+
+    static func shouldSuppressMicTriggerForCamera(
+        cameraIsOn: Bool,
+        webcamTriggerEnabled: Bool,
+        webcamOnSceneId: String
+    ) -> Bool {
+        cameraIsOn && webcamTriggerEnabled && !webcamOnSceneId.isEmpty
     }
 
     private func handleScreenLockChange(isLocked: Bool?) {

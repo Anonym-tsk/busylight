@@ -44,4 +44,28 @@ final class TriggerManagerTests: XCTestCase {
         XCTAssertNotEqual(ConnectionState.connected, ConnectionState.disconnected)
         XCTAssertNotEqual(ConnectionState.error("a"), ConnectionState.error("b"))
     }
+
+    func testCameraDoesNotSuppressMicTriggerWhenCameraTriggerDisabled() {
+        XCTAssertFalse(TriggerManager.shouldSuppressMicTriggerForCamera(
+            cameraIsOn: true,
+            webcamTriggerEnabled: false,
+            webcamOnSceneId: "scene.camera"
+        ))
+    }
+
+    func testCameraDoesNotSuppressMicTriggerWhenCameraSceneIsNotConfigured() {
+        XCTAssertFalse(TriggerManager.shouldSuppressMicTriggerForCamera(
+            cameraIsOn: true,
+            webcamTriggerEnabled: true,
+            webcamOnSceneId: ""
+        ))
+    }
+
+    func testCameraSuppressesMicTriggerWhenCameraTriggerIsActiveAndConfigured() {
+        XCTAssertTrue(TriggerManager.shouldSuppressMicTriggerForCamera(
+            cameraIsOn: true,
+            webcamTriggerEnabled: true,
+            webcamOnSceneId: "scene.camera"
+        ))
+    }
 }

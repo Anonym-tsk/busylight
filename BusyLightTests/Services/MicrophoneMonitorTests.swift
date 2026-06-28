@@ -1,4 +1,5 @@
 import XCTest
+import CoreAudio
 @testable import BusyLight
 
 @MainActor
@@ -31,5 +32,33 @@ final class MicrophoneMonitorTests: XCTestCase {
         monitor.startMonitoring() // No-op
         monitor.stopMonitoring()
         monitor.stopMonitoring() // Safe
+    }
+
+    func testRunningSomewhereListenerAddressUsesGlobalScope() {
+        let address = MicrophoneMonitor.runningSomewhereListenerAddress()
+
+        XCTAssertEqual(address.mSelector, kAudioDevicePropertyDeviceIsRunningSomewhere)
+        XCTAssertEqual(address.mScope, kAudioObjectPropertyScopeGlobal)
+        XCTAssertEqual(address.mElement, kAudioObjectPropertyElementMain)
+    }
+
+    func testOutputOnlyProcessOnInputDeviceDoesNotCountAsMicRunning() {
+        let state = MicrophoneMonitor.ProcessAudioState(
+            isRunningInput: false,
+            inputDevices: [101],
+            knownInputDevices: [101]
+        )
+
+        XCTAssertFalse(MicrophoneMonitor.isProcessUsingMicrophone(state))
+    }
+
+    func testInputRunningProcessOnInputDeviceCountsAsMicRunning() {
+        let state = MicrophoneMonitor.ProcessAudioState(
+            isRunningInput: true,
+            inputDevices: [101],
+            knownInputDevices: [101]
+        )
+
+        XCTAssertTrue(MicrophoneMonitor.isProcessUsingMicrophone(state))
     }
 }
